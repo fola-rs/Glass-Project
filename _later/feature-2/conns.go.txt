@@ -1,0 +1,70 @@
+// Package conns lists the network connections open on this computer and
+// which program owns each one.
+//
+// This is feature 2 on the journey.
+package conns
+
+import (
+	"fmt"
+
+	"github.com/shirou/gopsutil/v4/net"
+	"github.com/shirou/gopsutil/v4/process"
+)
+
+// Conn is one open connection.
+type Conn struct {
+	App        string `json:"app"` // program name, e.g. "Spotify.exe", or "unknown"
+	PID        int32  `json:"pid"` // process ID of that program
+	LocalAddr  string `json:"localAddr"`
+	LocalPort  uint32 `json:"localPort"`
+	RemoteAddr string `json:"remoteAddr"` // the server on the other end
+	RemotePort uint32 `json:"remotePort"`
+	State      string `json:"state"` // e.g. "ESTABLISHED" or "LISTEN"
+}
+
+// List returns every TCP connection on this computer right now.
+func List() ([]Conn, error) {
+	// Ask Windows (through gopsutil) for its table of TCP connections.
+	// Each entry has both ends' addresses, its state and the owning process ID.
+	stats, err := net.Connections("tcp")
+	if err != nil {
+		return nil, fmt.Errorf("reading the connection table: %w", err)
+	}
+
+	// Many connections belong to the same program, so remember each
+	// process ID's name instead of asking Windows again every time.
+	names := map[int32]string{}
+
+	list := make([]Conn, 0, len(stats))
+	for _, s := range stats {
+		list = append(list, Conn{
+			App:        appName(s.Pid, names),
+			PID:        s.Pid,
+			LocalAddr:  s.Laddr.IP,
+			LocalPort:  s.Laddr.Port,
+			RemoteAddr: s.Raddr.IP,
+			RemotePort: s.Raddr.Port,
+			State:      s.Status,
+		})
+	}
+	return list, nil
+}
+
+// appName turns a process ID into a program name such as "Spotify.exe".
+// It never fails: if Windows won't say (some system processes are
+// protected), the answer is "unknown" and the list carries on.
+func appName(pid int32, cache map[int32]string) string {
+	if name, ok := cache[pid]; ok {
+		return name
+	}
+
+	name := "unknown"
+	if p, err := process.NewProcess(pid); err == nil {
+		if n, err := p.Name(); err == nil && n != "" {
+			name = n
+		}
+	}
+
+	cache[pid] = name
+	return name
+}

@@ -1,0 +1,106 @@
+<!--
+  Feature 2 · every connection on this laptop and the program that owns it.
+  Explained in docs/explained/ConnectionList.svelte.md
+-->
+<script lang="ts">
+  import { onMount } from 'svelte'
+  import { Connections } from '../../wailsjs/go/main/App.js'
+  import type { conns } from '../../wailsjs/go/models'
+
+  let list = $state<conns.Conn[]>([])
+  let error = $state('')
+  let loading = $state(false)
+  let showAll = $state(false)
+
+  // $derived works itself out again whenever list or showAll changes.
+  // By default, only connections that are talking to a server right now.
+  let shown = $derived(
+    list
+      .filter((c) => showAll || c.state === 'ESTABLISHED')
+      .sort((a, b) => a.app.localeCompare(b.app))
+  )
+  let appCount = $derived(new Set(shown.map((c) => c.app)).size)
+
+  // Common port numbers, so the table says what kind of traffic it is.
+  const portNames: Record<number, string> = {
+    53: 'DNS',
+    80: 'HTTP',
+    443: 'HTTPS',
+    5228: 'Google push',
+  }
+
+  async function refresh() {
+    loading = true
+    error = ''
+    try {
+      list = await Connections()
+    } catch (e) {
+      error = String(e)
+    } finally {
+      loading = false
+    }
+  }
+
+  // Load the list once when the page opens.
+  onMount(refresh)
+</script>
+
+<section>
+  <div class="bar">
+    <p class="summary">
+      {shown.length} connections from {appCount} apps
+    </p>
+    <label>
+      <input type="checkbox" bind:checked={showAll} />
+      Show listening and closing too
+    </label>
+    <button onclick={refresh} disabled={loading}>
+      {loading ? 'Refreshing…' : 'Refresh'}
+    </button>
+  </div>
+
+  {#if error}
+    <p class="error">{error}</p>
+  {/if}
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>App</th><th>Server</th><th>Port</th><th>State</th></tr>
+      </thead>
+      <tbody>
+        {#each shown as c (c.localAddr + c.localPort + c.remoteAddr + c.remotePort)}
+          <tr>
+            <td class="app">{c.app}</td>
+            <td class="mono">{c.remoteAddr || '—'}</td>
+            <td class="mono">{c.remotePort || '—'}{portNames[c.remotePort] ? ` · ${portNames[c.remotePort]}` : ''}</td>
+            <td><span class="state">{c.state}</span></td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  section { width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .summary { margin: 0; font-weight: 700; flex: 1; }
+  label { display: flex; align-items: center; gap: 6px; font-size: 14px; opacity: 0.8; cursor: pointer; }
+  button {
+    padding: 8px 16px; border: none; border-radius: 8px; background: #43c3ca;
+    color: #0d1418; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  .error { color: #ff8a80; margin: 0; }
+  .table-wrap { max-height: 60vh; overflow: auto; border-radius: 12px; background: rgba(255, 255, 255, 0.04); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    position: sticky; top: 0; background: #1b2636; text-align: left; padding: 10px 14px;
+    font-weight: 600; opacity: 0.7; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  td { padding: 8px 14px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+  .app { font-weight: 600; }
+  .mono { font-family: Consolas, monospace; }
+  .state { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(67, 195, 202, 0.15); }
+</style>
