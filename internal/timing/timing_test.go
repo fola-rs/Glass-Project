@@ -16,7 +16,7 @@ import (
 // startServer runs a local HTTPS server that waits `delay` before replying,
 // and returns a Target pointing at it.
 func startServer(t *testing.T, delay time.Duration) Target {
-	t.Helper()
+	t.Helper() // failures are reported at the caller's line, not in here
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(delay)
 		w.Write([]byte(strings.Repeat("glass ", 5000)))
@@ -29,6 +29,8 @@ func startServer(t *testing.T, delay time.Duration) Target {
 	return Target{Host: u.Hostname(), Port: u.Port(), Path: "/", TLS: cfg}
 }
 
+// A server that waits 80ms before replying: that delay should show up in
+// Wait, and every phase should have a sensible value.
 func TestMeasureSeesASlowServer(t *testing.T) {
 	target := startServer(t, 80*time.Millisecond)
 
@@ -56,6 +58,8 @@ func TestMeasureSeesASlowServer(t *testing.T) {
 	}
 }
 
+// A server that takes 3s, but only 200ms allowed: Measure must return an
+// error quickly instead of waiting the whole 3s.
 func TestMeasureGivesUpWhenTimeRunsOut(t *testing.T) {
 	target := startServer(t, 3*time.Second)
 

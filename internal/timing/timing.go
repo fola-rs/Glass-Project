@@ -6,7 +6,7 @@ package timing
 import (
 	"context"
 	"crypto/tls"
-	"errors"
+	"errors" // only for the "not written yet" placeholder below
 	"time"
 )
 
@@ -49,5 +49,6 @@ type Target struct {
 //   - Why does this fail for most servers if Host is a bare address instead of a name?
 //   - What does Connect measure that a ping doesn't?
 func Measure(ctx context.Context, t Target) (Breakdown, error) {
+	// Placeholder until feature 6: no timings, and an error saying why.
 	return Breakdown{}, errors.New("timing.Measure is not written yet (feature 6)")
 }

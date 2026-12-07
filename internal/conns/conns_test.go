@@ -12,6 +12,7 @@ import (
 // The test opens its own listening socket first, so there is always one
 // connection whose port and owner it knows for certain.
 func TestListFindsOurOwnSocket(t *testing.T) {
+	// Port 0 means "pick any free port"; the line after reads which one it chose.
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -24,6 +25,7 @@ func TestListFindsOurOwnSocket(t *testing.T) {
 		t.Fatalf("List returned an error: %v", err)
 	}
 
+	// Look for our socket in the list, and check its details are right.
 	for _, c := range list {
 		if c.LocalPort != port {
 			continue
@@ -37,7 +39,8 @@ func TestListFindsOurOwnSocket(t *testing.T) {
 		if c.State != "LISTEN" {
 			t.Errorf("port %d: State = %q, want \"LISTEN\"", port, c.State)
 		}
-		return
+		return // found it: the test passes
 	}
+	// The loop ended without finding our port.
 	t.Fatalf("List returned %d connections, but none on port %d, where this test is listening", len(list), port)
 }

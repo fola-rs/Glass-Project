@@ -9,8 +9,10 @@ import (
 	"testing"
 )
 
+// Looks up the same address three times and counts how often the (fake)
+// reverse lookup really ran. A working cache means once.
 func TestFindRemembersAnswers(t *testing.T) {
-	calls := 0
+	calls := 0 // the fake lookup below adds 1 each time it's used
 	f := NewWith(
 		func(string) ([]string, error) { calls++; return []string{"server.example.com."}, nil },
 		func(string) (string, error) { return "DE", nil },
@@ -26,6 +28,8 @@ func TestFindRemembersAnswers(t *testing.T) {
 	}
 }
 
+// The fake lookups fail the test if they're ever called, because a local
+// address should be answered without looking anything up.
 func TestFindSkipsLocalAddresses(t *testing.T) {
 	f := NewWith(
 		func(string) ([]string, error) {
@@ -44,6 +48,8 @@ func TestFindSkipsLocalAddresses(t *testing.T) {
 	}
 }
 
+// When the reverse lookup errors, Find should still return the address itself
+// as the name, and still use the country it found.
 func TestFindFallsBackToTheAddress(t *testing.T) {
 	f := NewWith(
 		func(string) ([]string, error) { return nil, errors.New("no name for this address") },
@@ -55,11 +61,14 @@ func TestFindFallsBackToTheAddress(t *testing.T) {
 	}
 }
 
+// Calls Find from 100 goroutines at once. Run with `go test -race` to have
+// Go report two goroutines touching the cache at the same time.
 func TestFindIsSafeFromManyGoroutines(t *testing.T) {
 	f := NewWith(
 		func(string) ([]string, error) { return []string{"a.example."}, nil },
 		func(string) (string, error) { return "GB", nil },
 	)
+	// A WaitGroup counts running goroutines, so the test can wait for all of them.
 	var wg sync.WaitGroup
 	for i := 0; i < 100; i++ {
 		wg.Add(1)

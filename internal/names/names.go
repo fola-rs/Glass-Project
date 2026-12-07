@@ -4,7 +4,7 @@
 // This is feature 4 on the journey.
 package names
 
-import "errors"
+import "errors" // only for the "not written yet" placeholders below
 
 // Place is what Glass shows next to a server on the map.
 type Place struct {
@@ -39,6 +39,7 @@ func New(geoDBPath string) (*Finder, error) {
 
 // NewWith makes a Finder with the lookup functions you pass in.
 // The tests use it, and New can use it too once it has built the real ones.
+// Functions are values in Go, so they can be passed in like any other argument.
 func NewWith(reverse func(string) ([]string, error), country func(string) (string, error)) *Finder {
 	return &Finder{reverse: reverse, country: country}
 }
@@ -56,5 +57,6 @@ func NewWith(reverse func(string) ([]string, error), country func(string) (strin
 // Check yourself: why do so many reverse lookups end in amazonaws.com or
 // 1e100.net instead of the app's own name?
 func (f *Finder) Find(ip string) Place {
+	// Placeholder: an empty Place, so the project builds before feature 4.
 	return Place{}
 }

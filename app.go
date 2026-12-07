@@ -17,17 +17,23 @@ import (
 	"glass/internal/timing"
 )
 
+// App holds everything the Go side needs to remember while the window is open.
+// main.go makes one App and hands it to Wails, which lets the page call its
+// exported methods.
 type App struct {
-	ctx    context.Context
-	places *names.Finder // stays nil until feature 4 works
+	ctx    context.Context // Wails' context: cancelled when the window closes
+	places *names.Finder   // turns addresses into names; stays nil until feature 4 works
 }
 
+// NewApp makes an empty App. The fields are filled in later, by startup.
+// The & means "give back a pointer", so every method shares the same App.
 func NewApp() *App {
 	return &App{}
 }
 
 // startup runs once, when the window opens.
 func (a *App) startup(ctx context.Context) {
+	// Keep Wails' context: Measure and feature 3's goroutine need it.
 	a.ctx = ctx
 
 	// Feature 4: put GeoLite2-Country.mmdb in the project folder first.
@@ -72,7 +78,9 @@ func (a *App) Hello() (Status, error) {
 	}, nil
 }
 
-// Connections is feature 2. The page calls it to get the list once.
+// Connections is feature 2. The page calls it to get the list once, and
+// again every time you click Refresh in ConnectionList.svelte.
+// It's a thin wrapper: the real work is in internal/conns.
 func (a *App) Connections() ([]conns.Conn, error) {
 	return conns.List()
 }
@@ -96,6 +104,8 @@ func (a *App) Edges() ([]Edge, error) {
 // Measure is feature 6. The page calls it when you click a server on the map.
 // Pass the server's name from feature 4, not its bare address.
 func (a *App) Measure(host string) (timing.Breakdown, error) {
+	// Give up after 10 seconds, so a server that never answers can't hang Glass.
+	// defer cancel() frees the timer when Measure returns, whatever happens.
 	ctx, cancel := context.WithTimeout(a.ctx, 10*time.Second)
 	defer cancel()
 	return timing.Measure(ctx, timing.Target{Host: host, Port: "443", Path: "/"})

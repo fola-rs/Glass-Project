@@ -4,6 +4,41 @@ Newest first. Each entry lists the files touched, what changed, and why.
 
 ---
 
+## 29 Nov 2026 · Feature 2: list every connection and its program, with a Refresh button
+
+### `go.mod`, `go.sum`
+
+- **Added** `github.com/shirou/gopsutil/v4` (via `go get github.com/shirou/gopsutil/v4`).
+
+Why: gopsutil reads Windows' TCP connection table (the one `netstat -ano` prints) and turns PIDs into program names.
+
+### `internal/conns/conns.go`
+
+- **Wrote** `List()`: reads every TCP connection with `psnet.Connections("tcp")` and copies each into a `Conn`.
+- **Added** `appName()`: turns a PID into a program name, caching each answer, and falling back to `"unknown"` instead of failing.
+- **Added** comments mapping each `Conn` field to a `netstat -ano` column.
+
+Why: this is feature 2's Go side. `go test ./internal/conns` now passes, and `List()` found the same 157 connections as `netstat -ano`.
+
+### `frontend/src/lib/ConnectionList.svelte`
+
+- **Replaced** the empty starter with the connection table: a count, a "show listening and closing too" checkbox, a **Refresh** button that calls Go's `Connections()`, and columns App, PID, Server, Port and State.
+- Loads once on open (`onMount`), and shows the time of the last refresh.
+
+### `frontend/src/App.svelte`
+
+- **Added** `<ConnectionList />` under the header, and moved the "Ask Go" check into a smaller header so the table has room.
+
+### Comments in every source file
+
+- **Added** comments to `main.go`, `app.go`, `internal/names/names.go`, `internal/timing/timing.go`, all three `_test.go` files, `frontend/src/main.ts`, `vite.config.ts` and `svelte.config.js`. No behaviour changed in those files; features 4 and 6 are still unwritten, so their tests still fail on purpose.
+
+### `docs/`
+
+- **Added** `explained/conns.go.md` and `explained/ConnectionList.svelte.md` (based on the drafts in `_later/feature-2/docs/`).
+
+---
+
 ## 18 Nov 2026 · Reference docs added
 
 - **Added** `docs/project-map.md`: what Wails is, and a table of every file in the project with who made it and whether to edit it.

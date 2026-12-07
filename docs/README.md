@@ -11,6 +11,8 @@ Notes on how Glass is put together and how to read its code.
 | [explained/how-glass-starts.md](explained/how-glass-starts.md) | The journey from typing `wails dev` to clicking a button, file by file. Start here. |
 | [explained/app.go.md](explained/app.go.md) | `app.go` in plain English, top to bottom. |
 | [explained/App.svelte.md](explained/App.svelte.md) | `frontend/src/App.svelte` in plain English, top to bottom. |
+| [explained/conns.go.md](explained/conns.go.md) | `internal/conns/conns.go` in plain English, and how it lines up with `netstat -ano`. |
+| [explained/ConnectionList.svelte.md](explained/ConnectionList.svelte.md) | `frontend/src/lib/ConnectionList.svelte` in plain English, including what the Refresh button does step by step. |
 
 The explanations quote the code first, then say what it does in plain English, so you can read them side by side with the real file open in VS Code.
 

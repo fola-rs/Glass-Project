@@ -1,16 +1,24 @@
+<!--
+  App.svelte · the whole page you see in the Glass window.
+  main.ts draws this component into index.html's empty <div id="app">.
+  Explained in docs/explained/App.svelte.md
+-->
 <script lang="ts">
   // Hello is your Go method from app.go. Wails writes this JavaScript
   // version of it every time `wails dev` starts.
   import { Hello } from '../wailsjs/go/main/App.js'
   // The Status struct from app.go, turned into a TypeScript type.
   import type { main } from '../wailsjs/go/models'
+  // Feature 2: the connection table (with its own Refresh button).
+  import ConnectionList from './lib/ConnectionList.svelte'
 
   // $state makes a variable reactive: when it changes, Svelte redraws
   // every part of the page that uses it.
-  let status = $state<main.Status | null>(null)
-  let error = $state('')
-  let asking = $state(false)
+  let status = $state<main.Status | null>(null) // Go's answer, or null before the first click
+  let error = $state('') // Go's error message, if any
+  let asking = $state(false) // true while waiting, so the button can't be double-clicked
 
+  // Feature 1: call Go's Hello() and show what comes back.
   async function askGo() {
     asking = true
     error = ''
@@ -21,50 +29,62 @@
       // If Go returns an error instead, it lands here.
       error = String(e)
     } finally {
+      // Runs either way, so the button is always re-enabled.
       asking = false
     }
   }
 </script>
 
 <main>
-  <h1>Glass</h1>
-  <p class="sub">A live window into your laptop's network.</p>
-
-  <button onclick={askGo} disabled={asking}>
-    {asking ? 'Asking Go…' : 'Ask Go'}
-  </button>
-
-  {#if status}
-    <div class="card">
-      <p class="msg">{status.message}</p>
-      <dl>
-        <dt>Computer</dt>
-        <dd>{status.computer}</dd>
-        <dt>Time in Go</dt>
-        <dd>{status.goTime}</dd>
-      </dl>
+  <!-- Top bar: the title on the left, feature 1's "Ask Go" check on the right. -->
+  <header>
+    <div>
+      <h1>Glass</h1>
+      <p class="sub">A live window into your laptop's network.</p>
     </div>
-  {/if}
 
-  {#if error}
-    <p class="error">{error}</p>
-  {/if}
+    <div class="hello">
+      <button onclick={askGo} disabled={asking}>
+        {asking ? 'Asking Go…' : 'Ask Go'}
+      </button>
+      {#if status}
+        <p class="hello-answer">
+          {status.message} · {status.computer} · {status.goTime}
+        </p>
+      {/if}
+      {#if error}
+        <p class="error">{error}</p>
+      {/if}
+    </div>
+  </header>
+
+  <!-- Feature 2: every connection and the program that owns it. -->
+  <ConnectionList />
 </main>
 
 <style>
+  /* Styles here only apply to this component, not to ConnectionList. */
   main {
-    max-width: 420px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 18vh 24px 0;
+    padding: 32px 24px;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    gap: 24px;
+    text-align: left;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
     gap: 16px;
   }
 
   h1 {
     margin: 0;
-    font-size: 56px;
+    font-size: 44px;
     letter-spacing: -0.02em;
   }
 
@@ -73,43 +93,33 @@
     opacity: 0.7;
   }
 
+  .hello {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  /* An outlined button, so the main teal Refresh button stands out more. */
   button {
-    margin-top: 8px;
-    padding: 10px 22px;
-    border: none;
+    padding: 8px 16px;
+    border: 1px solid #43c3ca;
     border-radius: 8px;
-    background: #43c3ca;
-    color: #0d1418;
+    background: transparent;
+    color: #43c3ca;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
   }
 
-  button:hover { background: #6fd5da; }
   button:disabled { opacity: 0.6; cursor: wait; }
 
-  .card {
-    width: 100%;
-    padding: 16px 20px;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.06);
-    text-align: left;
-  }
-
-  .msg {
-    margin: 0 0 12px;
-    font-weight: 700;
-  }
-
-  dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 6px 16px;
+  .hello-answer {
     margin: 0;
+    font-size: 13px;
+    font-family: Consolas, monospace;
+    opacity: 0.8;
   }
 
-  dt { opacity: 0.6; }
-  dd { margin: 0; font-family: Consolas, monospace; }
-
-  .error { color: #ff8a80; }
+  .error { margin: 0; color: #ff8a80; }
 </style>
