@@ -1,0 +1,65 @@
+# GitHub runs this on its own computers every time you push.
+# Explained in docs/ci.md
+name: CI
+
+on:
+  push: # every push, on every branch
+  pull_request:
+
+# The workflow only needs to read your code, so don't give it more.
+permissions:
+  contents: read
+
+jobs:
+  check-and-build:
+    runs-on: windows-latest # Glass is a Windows app, so test it on Windows
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod # the same Go version the project asks for
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install the page's packages
+        working-directory: frontend
+        run: npm ci
+
+      - name: Check the Svelte and TypeScript
+        working-directory: frontend
+        run: npm run check
+
+      # main.go packs frontend/dist into the program, so the page has to be
+      # built before any Go command that looks at main.go.
+      - name: Build the page
+        working-directory: frontend
+        run: npm run build
+
+      - name: Look for mistakes in the Go code
+        run: go vet ./...
+
+      # internal/names and internal/timing are left out: their tests fail on
+      # purpose until features 4 and 6 are written. Add each one here when
+      # it passes.
+      - name: Run the tests
+        run: go test -v ./internal/apps ./internal/conns
+
+      - name: Install Wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+
+      - name: Build glass.exe
+        run: wails build
+
+      - name: Save glass.exe so it can be downloaded
+        uses: actions/upload-artifact@v7
+        with:
+          name: glass-windows
+          path: build/bin/glass.exe
+          if-no-files-found: error

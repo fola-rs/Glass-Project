@@ -7,6 +7,7 @@ Notes on how Glass is put together and how to read its code.
 | [project-map.md](project-map.md) | What Wails is, and every file in the project: what it does, who made it, and whether to touch it. |
 | [go-basics.md](go-basics.md) | Every kind of Go code block (variables, functions, loops, slices, maps, structs, errors, goroutines…) with Java comparisons. |
 | [svelte-basics.md](svelte-basics.md) | The same for the Svelte and TypeScript in `frontend/src`. |
+| [ci.md](ci.md) | What GitHub checks and builds on every push, and how to read the result. |
 | [CHANGES.md](CHANGES.md) | Every edit made to the project, newest first: which file, what changed, and why. |
 | [explained/how-glass-starts.md](explained/how-glass-starts.md) | The journey from typing `wails dev` to clicking a button, file by file. Start here. |
 | [explained/app.go.md](explained/app.go.md) | `app.go` in plain English, top to bottom. |

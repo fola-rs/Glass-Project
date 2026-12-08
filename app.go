@@ -12,6 +12,7 @@ import (
 	"os"
 	"time"
 
+	"glass/internal/apps"
 	"glass/internal/conns"
 	"glass/internal/names"
 	"glass/internal/timing"
@@ -83,6 +84,16 @@ func (a *App) Hello() (Status, error) {
 // It's a thin wrapper: the real work is in internal/conns.
 func (a *App) Connections() ([]conns.Conn, error) {
 	return conns.List()
+}
+
+// Apps is the same snapshot as Connections, grouped into one entry per
+// program. The grouping itself is in internal/apps.
+func (a *App) Apps() ([]apps.App, error) {
+	list, err := conns.List()
+	if err != nil {
+		return nil, err
+	}
+	return apps.Group(list), nil
 }
 
 // Edge is one line on the map: an app talking to a server.

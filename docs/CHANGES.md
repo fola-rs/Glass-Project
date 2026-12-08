@@ -4,6 +4,73 @@ Newest first. Each entry lists the files touched, what changed, and why.
 
 ---
 
+## 8 Dec 2026 · Automatic checks on every push
+
+### `.github/workflows/ci.yml` (new)
+
+- **Added** a GitHub Actions workflow: checks the page, runs `go vet` and the `apps` and `conns` tests, builds `glass.exe` and saves it as a download.
+
+Why: a broken change shows up as soon as it's pushed.
+
+### `docs/ci.md` (new)
+
+- **Added** a plain-English explanation of the workflow.
+
+---
+
+## 8 Dec 2026 · Apps view, step 2 of 3: one entry per app
+
+### `internal/apps/group.go` (new)
+
+- **Added** `Group()`: one `App` per program name, with its PIDs, a count per bucket, a closing count and its connections, sorted so the order stays the same between refreshes.
+
+Why: this is what each card on the page will show. It groups by name because one program can run several processes.
+
+### `internal/apps/group_test.go` (new)
+
+- **Added** tests for the counts, the PIDs, the ordering and an empty list.
+
+### `app.go`
+
+- **Added** `Apps()`, which the page can call to get the grouped list.
+
+### `frontend/wailsjs/`
+
+- **Regenerated** by `wails generate module`, so the page knows about `Apps()`.
+
+Nothing on screen changes yet.
+
+---
+
+## 8 Dec 2026 · Apps view, step 1 of 3: sort a connection into a bucket
+
+### `internal/apps/bucket.go` (new)
+
+- **Added** `BucketFor()`: puts one connection into `internet`, `laptop`, `network` or `waiting`.
+
+Why: the grouped view counts connections by where the other end is, so that rule comes first, on its own, where it can be tested.
+
+### `internal/apps/bucket_test.go` (new)
+
+- **Added** a table test with made-up addresses, including the edges of the private ranges.
+
+Nothing on screen changes yet.
+
+---
+
+## 8 Dec 2026 · One-key run shortcut in VS Code
+
+### `.vscode/tasks.json` (new)
+
+- **Added** three VS Code tasks: **Glass: run** (`wails dev`), **Glass: build glass.exe** (`wails build`) and **Glass: run tests** (`go test ./internal/...`).
+- **Ctrl + Shift + B** runs **Glass: run**. The others are under **Terminal → Run Task…**.
+
+Why: a quicker way to start Glass than typing the command each time. Each task runs from the `glass` folder, so there's no `cd` to get wrong.
+
+No Go or Svelte code changed.
+
+---
+
 ## 29 Nov 2026 · Feature 2: list every connection and its program, with a Refresh button
 
 ### `go.mod`, `go.sum`
