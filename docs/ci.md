@@ -9,7 +9,7 @@ You set it up once. The file is `.github/workflows/ci.yml`, and GitHub runs it b
 
 1. GitHub starts a fresh Windows computer.
 2. It copies your code onto it and installs Go and Node.
-3. It checks the page (`npm run check`) and builds it.
+3. It checks and tests the page (`npm run check`, `npm test`) and builds it.
 4. It checks the Go code (`go vet`) and runs the tests.
 5. It builds `glass.exe` and saves it for you to download.
 
@@ -47,4 +47,5 @@ The same checks, on your own laptop:
 go test ./internal/apps ./internal/conns
 cd frontend
 npm run check
+npm test
 ```

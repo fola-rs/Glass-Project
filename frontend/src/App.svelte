@@ -9,7 +9,7 @@
   import { Hello } from '../wailsjs/go/main/App.js'
   // The Status struct from app.go, turned into a TypeScript type.
   import type { main } from '../wailsjs/go/models'
-  // Feature 2: the connection table (with its own Refresh button).
+  // The connections, one card per app (with its own Refresh button).
   import ConnectionList from './lib/ConnectionList.svelte'
 
   // $state makes a variable reactive: when it changes, Svelte redraws
@@ -58,7 +58,7 @@
     </div>
   </header>
 
-  <!-- Feature 2: every connection and the program that owns it. -->
+  <!-- Every connection, grouped by the program that owns it. -->
   <ConnectionList />
 </main>
 

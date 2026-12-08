@@ -36,6 +36,10 @@ jobs:
         working-directory: frontend
         run: npm run check
 
+      - name: Test the page's wording
+        working-directory: frontend
+        run: npm test
+
       # main.go packs frontend/dist into the program, so the page has to be
       # built before any Go command that looks at main.go.
       - name: Build the page

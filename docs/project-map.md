@@ -19,7 +19,7 @@ glass/
 ├── frontend/
 │   └── src/                 YOU · the page you see
 │       ├── App.svelte          the whole page
-│       └── lib/ConnectionList.svelte   feature 2's table
+│       └── lib/ConnectionList.svelte   the list of app cards
 └── docs/                    these notes
 
 Everything else (build/, wailsjs/, node_modules/, dist/, go.sum,
@@ -121,7 +121,7 @@ Any file ending in `_test.go` is only used by `go test`. It's left out of the re
 | File | Made by | What it does |
 | --- | --- | --- |
 | `src/App.svelte` | You | The page you see in the window. Explained in [App.svelte.md](explained/App.svelte.md). |
-| `src/lib/ConnectionList.svelte` | Skeleton | Feature 2's connection list, currently empty. `lib` is the usual place for smaller components. |
+| `src/lib/ConnectionList.svelte` | Skeleton | The list of app cards, with Refresh and the legend. `AppCard.svelte` and `buckets.ts` sit beside it. `lib` is the usual place for smaller components. |
 | `src/style.css` | Wails | Styles for the whole window: background colour, font and so on. |
 
 ### Files Wails set up once

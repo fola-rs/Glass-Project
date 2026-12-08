@@ -4,6 +4,32 @@ Newest first. Each entry lists the files touched, what changed, and why.
 
 ---
 
+## 8 Dec 2026 · Apps view, step 3 of 3: a card for each app
+
+### `frontend/src/lib/AppCard.svelte` (new)
+
+- **Added** a card per app: its counts, how many are closing, and the connections folded underneath, grouped by bucket with a one-line note on each.
+
+### `frontend/src/lib/buckets.ts` and `frontend/tests/buckets.test.ts` (new)
+
+- **Added** the bucket labels and notes in one place, with `headline()` and its tests.
+
+### `frontend/src/lib/ConnectionList.svelte`
+
+- **Replaced** the table and checkbox with the cards and a **What do these mean?** legend. It now calls `Apps()`.
+
+Why: the flat table showed every connection but didn't help make sense of them.
+
+### `frontend/package.json`, `.github/workflows/ci.yml`
+
+- **Added** `npm test`, and a CI step that runs it.
+
+### `.gitignore`
+
+- **Added** `*.mmdb`, so MaxMind's database (feature 4) isn't pushed.
+
+---
+
 ## 8 Dec 2026 · Automatic checks on every push
 
 ### `.github/workflows/ci.yml` (new)

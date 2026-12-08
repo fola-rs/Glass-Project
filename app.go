@@ -79,8 +79,8 @@ func (a *App) Hello() (Status, error) {
 	}, nil
 }
 
-// Connections is feature 2. The page calls it to get the list once, and
-// again every time you click Refresh in ConnectionList.svelte.
+// Connections is feature 2: the flat list, one entry per connection.
+// The page now uses Apps, below, which groups the same list.
 // It's a thin wrapper: the real work is in internal/conns.
 func (a *App) Connections() ([]conns.Conn, error) {
 	return conns.List()
